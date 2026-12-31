@@ -1,0 +1,12 @@
+uji,faktor_lain_fase1
+Model utama,3.36
+Kurs XE,2.92
+Dilatih 2017-2019,2.55
+Dilatih 2020-2025,4.28
+Dilatih 2022-2025,3.26
+Dolar saja,5.34
+"Ditambah Brent, VIX, UST",3.95
+Ditambah selisih imbal hasil,2.64
+Ditambah IHSG,0.18
+Ditambah selisih dan IHSG,0.81
+"Selisih dan IHSG, kurs XE",-0.32

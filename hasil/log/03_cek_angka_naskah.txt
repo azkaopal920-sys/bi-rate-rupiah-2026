@@ -1,0 +1,3 @@
+   (6, '5,3 3,4 4,0 0,8', '5.3 = 5.341; 3.4 = 3.358; 4.0 = 3.947; 0.8 = 0.809', 'PERIKSA')
+   (17, '(−3,7 poin)', '-3.7 = -3.650', 'PERIKSA')
+40 potongan naskah, 64 angka. Perlu diperiksa: 2

@@ -1,0 +1,39 @@
+Data di folder ini DIBACA KEMBALI dari grafik final pada 30 Desember 2026, karena berkas aslinya tidak tersimpan.
+Ini bukan data unduhan. Kalau berkas aslinya sudah diunduh ulang, ganti dengan yang asli.
+
+Langsung dari laporan asli: Gambar 9 (kecuali Triwulan III) dan Gambar 11 kiri, dari Laporan NPI Triwulan II 2026, Bank Indonesia
+  (Tabel 7, Tabel 1 dan 2 lampiran): https://www.bi.go.id/id/publikasi/laporan/Documents/NPI_Tw-II_2026.pdf
+Dari label angka yang tercetak (sama dengan naskah): Gambar 4, 9 (Triwulan III), 10, 11 kanan, 16.
+Dari tinggi batang kelipatan 25 bps: Gambar 3. The Fed = BI-Rate dikurangi selisih.
+Dari posisi piksel (ketelitian sekitar 0,1 sampai 0,3): Gambar 12, 13, 19. Gambar 13 adalah jumlah kumulatif Gambar 12,
+  hasilnya beda sampai 1 dari angka tercetak karena pembulatan, jadi label akhirnya memakai angka naskah.
+Dari posisi piksel (ketelitian sekitar 0,01 poin persen): Gambar 20. Semua tanggalnya dihitung dari jarak titik.
+
+Sumber awal: FRED (3, 11 Brent), Bank Indonesia (3, 4, 9, 11), BPS melalui Pusat Data Kontan (10), OJK, DJPPR, dan BI melalui
+Pusat Data Kontan (12, 13, 20), Trading Economics (16 kiri, 19), Mirae Asset/IDX Channel (16 kanan).
+
+DICOCOKKAN LAGI DENGAN SUMBER, 30 Desember 2026
+Cocok, paling beda pembulatan:
+- Gambar 3, The Fed: FRED DFEDTARU, arah dan tingkat suku bunga Januari 2023-Desember 2026.
+- Gambar 4, cadangan devisa: semua bulan. Infografis BI Januari 2026, siaran pers BI, dan rangkuman heygotrade.com.
+- Gambar 9: Laporan NPI Triwulan II (lampiran Tabel 1 dan 2) dan siaran pers BI Triwulan III (sp_2825526). Kelima penyumbang cocok.
+- Gambar 11 kiri: Laporan NPI Triwulan II, Tabel 7. Volume 90 menjadi 88 juta barel, nilai US$7,3 menjadi 11,6 miliar.
+- Gambar 10, neraca perdagangan: semua bulan. BPS, infografis BI, dan rangkuman heygotrade.com.
+- Gambar 11 kanan, Brent: FRED DCOILBRENTEU, Januari-November 2026.
+- Gambar 12 dan 13: saham Februari-Juni, Oktober, November (OJK), SBN Maret dan Mei (OJK), SRBI Juni (BI melalui CNBC Indonesia).
+  Sepuluh angka itu sudah diganti dengan angka resminya. Kumulatif saham menjadi -101,0 dan SRBI sampai Juni 179,8 (data BI 179,1).
+  SBN November: 27,0 dari grafik (posisi DJPPR), 26,16 menurut OJK.
+- Gambar 16 kiri, Indonesia: 201,5 bps (CNBC Indonesia, 16 Desember). Filipina 166 bps menurut CNBC, 154 di kajian (beda tanggal atau sumber).
+- Gambar 16 kanan, CDS: 7, 19, dan 47 bps, riset Mirae Asset.
+- Gambar 19, keyakinan konsumen: April-November 2026. April dan Mei dibetulkan 0,1.
+- Gambar 20, SRBI: 19 Juni 7,74, akhir Agustus 7,00, 4 Desember 6,99, 18 Desember 7,35.
+- data_harian.csv, akhir bulan Januari-November 2026: ust2, ust10, dolar_luas, dan vix sama persis dengan FRED.
+  jisdor 30 Januari, 17 dan 18 Desember sama. ihsg akhir Maret, Juni, November, dan 18 Desember sama.
+Belum dicocokkan: negara lain di Gambar 16 kiri, bulan lain di Gambar 12, 19, dan 20,
+serta deret harian XE, SBN, dan konsensus sebelum Desember 2026.
+
+Dua catatan
+- Laporan Triwulan III merevisi defisit transaksi berjalan Triwulan II menjadi US$12,6 miliar (3,4% PDB). Kajian memakai rilis pertama, 12,5 (3,3%).
+- Konsensus 16 Desember 2026 berbeda antarsurvei. Kajian memakai 6,00%, sejalan dengan jajak pendapat Reuters. Median Bloomberg bergeser
+  ke 6,25% pada pagi hari keputusan (21 lawan 21 ekonom). Kalau kejutan Desember dianggap nol, efek hari keputusan -0,175 (p = 0,021),
+  hampir sama dengan -0,171 (p = 0,018) di naskah.

@@ -1,0 +1,11 @@
+                         ukuran   n  efek_25bps  bawah95  atas95     p
+            Hari keputusan (XE) 105      -0.171   -0.313  -0.029 0.018
+Bersih dari dolar dan Asia (XE) 105      -0.161   -0.292  -0.030 0.016
+    Satu hari kemudian (JISDOR) 105      -0.180   -0.386   0.027 0.088
+           Lima hari kerja (XE) 105      -0.147   -0.462   0.167 0.359
+
+           count  mean
+siklus                
+2018           6 -0.32
+2022-2024      8  0.09
+2026           5 -0.47

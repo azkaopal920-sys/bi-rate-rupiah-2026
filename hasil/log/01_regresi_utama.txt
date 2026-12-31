@@ -1,0 +1,39 @@
+          model variabel  koefisien  galat_baku     p    r2   n
+      (1) Dolar    const      0.050       0.045 0.272 0.320 431
+      (1) Dolar    dolar      0.715       0.116 0.000 0.320 431
+      (2) Utama    const      0.043       0.043 0.319 0.394 431
+      (2) Utama    dolar      0.463       0.134 0.001 0.394 431
+      (2) Utama     asia      0.570       0.092 0.000 0.394 431
+     (3) Global    const      0.046       0.042 0.273 0.409 431
+     (3) Global    dolar      0.432       0.139 0.002 0.409 431
+     (3) Global     asia      0.607       0.097 0.000 0.409 431
+     (3) Global    brent     -0.007       0.008 0.385 0.409 431
+     (3) Global      vix      0.003       0.003 0.299 0.409 431
+     (3) Global     ust2     -0.646       0.384 0.093 0.409 431
+   (4) Sentimen    const      0.063       0.038 0.103 0.498 431
+   (4) Sentimen    dolar      0.303       0.075 0.000 0.498 431
+   (4) Sentimen     asia      0.538       0.084 0.000 0.498 431
+   (4) Sentimen  selisih      1.663       0.299 0.000 0.498 431
+   (4) Sentimen     ihsg     -0.058       0.022 0.008 0.498 431
+Utama + selisih    const      0.057       0.039 0.147 0.485 431
+Utama + selisih    dolar      0.354       0.095 0.000 0.485 431
+Utama + selisih     asia      0.565       0.082 0.000 0.485 431
+Utama + selisih  selisih      1.881       0.366 0.000 0.485 431
+   Utama + IHSG    const      0.055       0.041 0.181 0.433 431
+   Utama + IHSG    dolar      0.357       0.086 0.000 0.433 431
+   Utama + IHSG     asia      0.524       0.090 0.000 0.433 431
+   Utama + IHSG     ihsg     -0.097       0.030 0.001 0.433 431
+
+          model   fase  total  dolar  tren  faktor_lain  asia brent   vix  ust2 selisih  ihsg
+      (1) Dolar Fase 1   5.77  -0.41  0.84         5.34                                      
+      (1) Dolar Fase 2   3.90   3.93  1.46        -1.49                                      
+      (2) Utama Fase 1   5.77  -0.27  0.73         3.36  1.95                                
+      (2) Utama Fase 2   3.90   2.54  1.26        -1.20   1.3                                
+     (3) Global Fase 1   5.77  -0.25  0.78         3.95  2.08 -0.43  0.07 -0.43              
+     (3) Global Fase 2   3.90   2.37  1.35        -0.98  1.38  0.22 -0.01 -0.44              
+   (4) Sentimen Fase 1   5.77  -0.17  1.06         0.81  1.84                      0.38  1.85
+   (4) Sentimen Fase 2   3.90   1.67  1.84        -3.65  1.22                      1.62  1.19
+Utama + selisih Fase 1   5.77  -0.20  0.97         2.64  1.94                      0.43      
+Utama + selisih Fase 2   3.90   1.95  1.67        -2.84  1.28                      1.84      
+   Utama + IHSG Fase 1   5.77  -0.21  0.94         0.18  1.79                            3.06
+   Utama + IHSG Fase 2   3.90   1.96  1.62        -2.85  1.19                            1.98

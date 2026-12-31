@@ -1,0 +1,348 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  log file\Kajian_BI_Rate_Azka Azfalah Nauval.log
+  log type:  text
+ opened on:  31 Dec 2026, 15:44:47
+
+. 
+. * Pembanding otomatis: hasil Stata dicek dengan hasil Python
+. capture program drop cek
+
+. program define cek
+  1.     args nama hasil target tol
+  2.     if abs((`hasil') - (`target')) <= `tol' {
+  3.         display as result "COCOK | `nama' | Stata = " %9.3f (`hasil') " | Python = " %9.3f (`target')
+  4.     }
+  5.     else {
+  6.         display as error  "BEDA  | `nama' | Stata = " %9.3f (`hasil') " | Python = " %9.3f (`target')
+  7.     }
+  8. end
+
+. 
+. * ---------- 1. Data harian ----------
+. import delimited "$data\data_harian.csv", clear varnames(1) case(lower) asdouble
+(encoding automatically selected: ISO-8859-1)
+(14 vars, 2,414 obs)
+
+. gen tgl = date(tanggal, "YMD")
+
+. format tgl %td
+
+. sort tgl
+
+. gen t = _n
+
+. tsset t
+
+Time variable: t, 1 to 2414
+        Delta: 1 unit
+
+. 
+. * Poin log (100 x ln). Suku bunga tetap dalam persen.
+. gen double rupiah = 100*ln(jisdor)
+
+. gen double asia   = 100*(ln(myr)+ln(thb)+ln(php)+ln(inr))/4
+
+. gen double dolar  = 100*ln(L.dolar_luas)      // jeda satu hari
+(1 missing value generated)
+
+. gen double lbrent = 100*ln(brent)
+
+. gen double lvix   = 100*ln(vix)
+
+. gen double selisih = sbn10 - L.ust10
+(2 missing values generated)
+
+. gen double lihsg  = 100*ln(ihsg)
+(2 missing values generated)
+
+. 
+. * ---------- 2. Perubahan 5 hari kerja, tanpa tumpang tindih ----------
+. foreach v in rupiah asia dolar lbrent lvix ust2 selisih lihsg {
+  2.     gen double d_`v' = `v' - L5.`v'
+  3. }
+(5 missing values generated)
+(5 missing values generated)
+(6 missing values generated)
+(5 missing values generated)
+(5 missing values generated)
+(5 missing values generated)
+(7 missing values generated)
+(7 missing values generated)
+
+. gen byte periode = inrange(tgl, td(01feb2017), td(31dec2025)) & !missing(d_rupiah, d_dolar)
+
+. gen urut = sum(periode)
+
+. gen byte latih = periode & mod(urut-1, 5) == 0
+
+. gen minggu = sum(latih) if latih
+(1,983 missing values generated)
+
+. 
+. * ---------- 3. Tabel 1: OLS dengan galat baku Newey-West, 4 lag ----------
+. preserve
+
+. keep if latih
+(1,983 observations deleted)
+
+. tsset minggu
+
+Time variable: minggu, 1 to 431
+        Delta: 1 unit
+
+. newey d_rupiah d_dolar, lag(4)
+
+Regression with Newey–West standard errors      Number of obs     =        431
+Maximum lag = 4                                 F(  1,       429) =      37.61
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey–West
+    d_rupiah | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     d_dolar |   .7150496   .1165956     6.13   0.000     .4858799    .9442194
+       _cons |   .0496983    .045366     1.10   0.274     -.039469    .1388655
+------------------------------------------------------------------------------
+
+. cek "Model 1, dolar" `=_b[d_dolar]' 0.715 0.005
+COCOK | Model 1, dolar | Stata =     0.715 | Python =     0.715
+
+. newey d_rupiah d_dolar d_asia, lag(4)
+
+Regression with Newey–West standard errors      Number of obs     =        431
+Maximum lag = 4                                 F(  2,       428) =      36.51
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey–West
+    d_rupiah | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     d_dolar |   .4626296   .1343529     3.44   0.001      .198556    .7267032
+      d_asia |    .570001    .092226     6.18   0.000     .3887289    .7512732
+       _cons |   .0429097   .0432043     0.99   0.321    -.0420093    .1278287
+------------------------------------------------------------------------------
+
+. cek "Model 2, dolar" `=_b[d_dolar]' 0.463 0.005
+COCOK | Model 2, dolar | Stata =     0.463 | Python =     0.463
+
+. cek "Model 2, Asia" `=_b[d_asia]' 0.57 0.005
+COCOK | Model 2, Asia | Stata =     0.570 | Python =     0.570
+
+. newey d_rupiah d_dolar d_asia d_lbrent d_lvix d_ust2, lag(4)
+
+Regression with Newey–West standard errors      Number of obs     =        431
+Maximum lag = 4                                 F(  5,       425) =      20.98
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey–West
+    d_rupiah | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     d_dolar |   .4320829    .139542     3.10   0.002     .1578046    .7063613
+      d_asia |   .6065172   .0974739     6.22   0.000     .4149263    .7981081
+    d_lbrent |  -.0070008   .0081121    -0.86   0.389    -.0229457     .008944
+      d_lvix |   .0034259   .0033206     1.03   0.303    -.0031009    .0099528
+      d_ust2 |  -.6459321   .3870777    -1.67   0.096    -1.406757    .1148929
+       _cons |   .0458714   .0421452     1.09   0.277    -.0369675    .1287103
+------------------------------------------------------------------------------
+
+. cek "Model 3, dolar" `=_b[d_dolar]' 0.432 0.005
+COCOK | Model 3, dolar | Stata =     0.432 | Python =     0.432
+
+. cek "Model 3, Asia" `=_b[d_asia]' 0.607 0.005
+COCOK | Model 3, Asia | Stata =     0.607 | Python =     0.607
+
+. newey d_rupiah d_dolar d_asia d_selisih d_lihsg, lag(4)
+
+Regression with Newey–West standard errors      Number of obs     =        431
+Maximum lag = 4                                 F(  4,       426) =      27.32
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey–West
+    d_rupiah | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     d_dolar |   .3032679   .0753574     4.02   0.000     .1551493    .4513865
+      d_asia |   .5379211   .0841043     6.40   0.000       .37261    .7032321
+   d_selisih |    1.66255   .3009313     5.52   0.000     1.071055    2.254045
+     d_lihsg |  -.0583446   .0222907    -2.62   0.009     -.102158   -.0145312
+       _cons |   .0625901   .0386541     1.62   0.106    -.0133864    .1385666
+------------------------------------------------------------------------------
+
+. cek "Model 4, dolar" `=_b[d_dolar]' 0.303 0.005
+COCOK | Model 4, dolar | Stata =     0.303 | Python =     0.303
+
+. cek "Model 4, Asia" `=_b[d_asia]' 0.538 0.005
+COCOK | Model 4, Asia | Stata =     0.538 | Python =     0.538
+
+. cek "Model 4, selisih yield" `=_b[d_selisih]' 1.663 0.005
+COCOK | Model 4, selisih yield | Stata =     1.663 | Python =     1.663
+
+. restore
+
+. * newey tidak menampilkan R2; ambil dari regress di bawah.
+. 
+. * ---------- 4. Faktor lain per fase ----------
+. capture program drop faktorlain
+
+. program define faktorlain, rclass
+  1.     syntax varlist, AWAL(string) AKHIR(string)
+  2.     quietly regress d_rupiah `=subinstr(" `varlist'"," "," d_",.)' if latih
+  3.     local r2 = e(r2)
+  4.     quietly summarize t if tgl == date("`awal'","YMD"), meanonly
+  5.     local a = r(mean)
+  6.     quietly summarize t if tgl == date("`akhir'","YMD"), meanonly
+  7.     local z = r(mean)
+  8.     local sisa = rupiah[`z'] - rupiah[`a'] - _b[_cons]*(`z'-`a')/5
+  9.     foreach v of local varlist {
+ 10.         local sisa = `sisa' - _b[d_`v']*(`v'[`z'] - `v'[`a'])
+ 11.     }
+ 12.     display as text "`varlist' | `awal' s.d. `akhir' | R2 = " as result %5.3f `r2' as text " | faktor lain = " as result %5.2f `sisa'
+ 13.     return scalar sisa = `sisa'
+ 14. end
+
+. 
+. faktorlain dolar, awal(2026-01-02) akhir(2026-05-19)
+dolar | 2026-01-02 s.d. 2026-05-19 | R2 = 0.320 | faktor lain =  5.34
+
+. cek "Model 1, faktor lain fase 1" `=r(sisa)' 5.341 0.01
+COCOK | Model 1, faktor lain fase 1 | Stata =     5.341 | Python =     5.341
+
+. faktorlain dolar, awal(2026-05-19) akhir(2026-12-18)
+dolar | 2026-05-19 s.d. 2026-12-18 | R2 = 0.320 | faktor lain = -1.49
+
+. cek "Model 1, faktor lain fase 2" `=r(sisa)' -1.494 0.01
+COCOK | Model 1, faktor lain fase 2 | Stata =    -1.494 | Python =    -1.494
+
+. faktorlain dolar asia, awal(2026-01-02) akhir(2026-05-19)
+dolar asia | 2026-01-02 s.d. 2026-05-19 | R2 = 0.394 | faktor lain =  3.36
+
+. cek "Model 2, faktor lain fase 1" `=r(sisa)' 3.358 0.01
+COCOK | Model 2, faktor lain fase 1 | Stata =     3.358 | Python =     3.358
+
+. faktorlain dolar asia, awal(2026-05-19) akhir(2026-12-18)
+dolar asia | 2026-05-19 s.d. 2026-12-18 | R2 = 0.394 | faktor lain = -1.20
+
+. cek "Model 2, faktor lain fase 2" `=r(sisa)' -1.203 0.01
+COCOK | Model 2, faktor lain fase 2 | Stata =    -1.203 | Python =    -1.203
+
+. faktorlain dolar asia lbrent lvix ust2, awal(2026-01-02) akhir(2026-05-19)
+dolar asia lbrent lvix ust2 | 2026-01-02 s.d. 2026-05-19 | R2 = 0.409 | faktor lain =  3.95
+
+. cek "Model 3, faktor lain fase 1" `=r(sisa)' 3.947 0.01
+COCOK | Model 3, faktor lain fase 1 | Stata =     3.947 | Python =     3.947
+
+. faktorlain dolar asia lbrent lvix ust2, awal(2026-05-19) akhir(2026-12-18)
+dolar asia lbrent lvix ust2 | 2026-05-19 s.d. 2026-12-18 | R2 = 0.409 | faktor lain = -0.98
+
+. cek "Model 3, faktor lain fase 2" `=r(sisa)' -0.976 0.01
+COCOK | Model 3, faktor lain fase 2 | Stata =    -0.976 | Python =    -0.976
+
+. faktorlain dolar asia selisih lihsg, awal(2026-01-02) akhir(2026-05-19)
+dolar asia selisih lihsg | 2026-01-02 s.d. 2026-05-19 | R2 = 0.498 | faktor lain =  0.81
+
+. cek "Model 4, faktor lain fase 1" `=r(sisa)' 0.809 0.01
+COCOK | Model 4, faktor lain fase 1 | Stata =     0.809 | Python =     0.809
+
+. faktorlain dolar asia selisih lihsg, awal(2026-05-19) akhir(2026-12-18)
+dolar asia selisih lihsg | 2026-05-19 s.d. 2026-12-18 | R2 = 0.498 | faktor lain = -3.65
+
+. cek "Model 4, faktor lain fase 2" `=r(sisa)' -3.65 0.01
+COCOK | Model 4, faktor lain fase 2 | Stata =    -3.650 | Python =    -3.650
+
+. 
+. * ---------- 5. Kejutan BI-Rate (Gambar 22) ----------
+. import delimited "$data\data_keputusan_bi.csv", clear varnames(1) case(lower) asdouble
+(encoding automatically selected: ISO-8859-1)
+(10 vars, 122 obs)
+
+. gen double kejutan25 = kejutan*4              // per 25 bps
+(17 missing values generated)
+
+. regress xe_hari0 kejutan25, vce(hc3)
+
+Linear regression                               Number of obs     =        105
+                                                F(1, 103)         =       5.59
+                                                Prob > F          =     0.0199
+                                                R-squared         =     0.0216
+                                                Root MSE          =     .50597
+
+------------------------------------------------------------------------------
+             |             Robust HC3
+    xe_hari0 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+   kejutan25 |  -.1713912   .0724753    -2.36   0.020    -.3151289   -.0276535
+       _cons |   .0456608   .0496598     0.92   0.360    -.0528276    .1441493
+------------------------------------------------------------------------------
+
+. cek "Kejutan 25 bps, xe_hari0" `=_b[kejutan25]' -0.171 0.005
+COCOK | Kejutan 25 bps, xe_hari0 | Stata =    -0.171 | Python =    -0.171
+
+. regress xe_hari0_bersih kejutan25, vce(hc3)
+
+Linear regression                               Number of obs     =        105
+                                                F(1, 103)         =       5.76
+                                                Prob > F          =     0.0182
+                                                R-squared         =     0.0235
+                                                Root MSE          =     .45501
+
+------------------------------------------------------------------------------
+             |             Robust HC3
+xe_hari0_b~h | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+   kejutan25 |  -.1609656    .067054    -2.40   0.018    -.2939514   -.0279798
+       _cons |  -.0071064   .0448358    -0.16   0.874    -.0960277    .0818148
+------------------------------------------------------------------------------
+
+. cek "Kejutan 25 bps, xe_hari0_bersih" `=_b[kejutan25]' -0.161 0.005
+COCOK | Kejutan 25 bps, xe_hari0_bersih | Stata =    -0.161 | Python =    -0.161
+
+. regress jisdor_hari1 kejutan25, vce(hc3)
+
+Linear regression                               Number of obs     =        105
+                                                F(1, 103)         =       2.92
+                                                Prob > F          =     0.0907
+                                                R-squared         =     0.0100
+                                                Root MSE          =     .78295
+
+------------------------------------------------------------------------------
+             |             Robust HC3
+jisdor_hari1 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+   kejutan25 |  -.1795975   .1051721    -1.71   0.091    -.3881816    .0289866
+       _cons |   .1517421   .0769379     1.97   0.051     -.000846    .3043303
+------------------------------------------------------------------------------
+
+. cek "Kejutan 25 bps, jisdor_hari1" `=_b[kejutan25]' -0.18 0.005
+COCOK | Kejutan 25 bps, jisdor_hari1 | Stata =    -0.180 | Python =    -0.180
+
+. regress xe_hari5 kejutan25, vce(hc3)
+
+Linear regression                               Number of obs     =        105
+                                                F(1, 103)         =       0.84
+                                                Prob > F          =     0.3611
+                                                R-squared         =     0.0039
+                                                Root MSE          =     1.0265
+
+------------------------------------------------------------------------------
+             |             Robust HC3
+    xe_hari5 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+   kejutan25 |  -.1472496   .1605003    -0.92   0.361     -.465564    .1710648
+       _cons |   .1444889   .1017914     1.42   0.159    -.0573902    .3463681
+------------------------------------------------------------------------------
+
+. cek "Kejutan 25 bps, xe_hari5" `=_b[kejutan25]' -0.147 0.005
+COCOK | Kejutan 25 bps, xe_hari5 | Stata =    -0.147 | Python =    -0.147
+
+. 
+. display as result "SELESAI: Kajian BI-Rate"
+SELESAI: Kajian BI-Rate
+
+. log close
+      name:  <unnamed>
+       log:  log file\Kajian_BI_Rate_Azka Azfalah Nauval.log
+  log type:  text
+ closed on:  31 Dec 2026, 15:44:49
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------

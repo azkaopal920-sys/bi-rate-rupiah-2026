@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+data/data_harian.csv
+data/data_keputusan_bi.csv
+sumber_asli/
